@@ -1,0 +1,84 @@
+{
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrorsEnabled" : false
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "E5F6A7B8",
+      "localizations" : [
+        {
+          "description" : "Export to open formats",
+          "displayName" : "Keyline Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Keyline Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "C0FFEE01",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Export PDF, PNG, JPEG, TIFF, and OpenRaster. Viewing stays free.",
+              "displayName" : "Keyline Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.nightmoose.keyline.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Keyline Pro Monthly",
+          "subscriptionGroupID" : "E5F6A7B8",
+          "supportsMultiSeatPurchase" : true,
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "39.99",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "C0FFEE02",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Export PDF, PNG, JPEG, TIFF, and OpenRaster. Viewing stays free.",
+              "displayName" : "Keyline Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.nightmoose.keyline.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Keyline Pro Yearly",
+          "subscriptionGroupID" : "E5F6A7B8",
+          "supportsMultiSeatPurchase" : true,
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

@@ -83,3 +83,117 @@ final class OpenRasterTests: XCTestCase {
         try? FileManager.default.removeItem(at: url)
     }
 }
+
+final class EntitlementEvaluatorTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_700_000_000)
+    private var future: Date { now.addingTimeInterval(86_400) }
+    private var past: Date { now.addingTimeInterval(-86_400) }
+
+    func testViewingIsAlwaysFree() {
+        let free = EntitlementDecision.free
+        XCTAssertTrue(EntitlementEvaluator.allows(.view, decision: free))
+        XCTAssertFalse(EntitlementEvaluator.allows(.export, decision: free))
+        XCTAssertFalse(EntitlementEvaluator.allows(.batchExport, decision: free))
+    }
+
+    func testActiveMonthlyUnlocksExport() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.monthlyID,
+            expirationDate: future,
+            ownership: .purchased,
+            purchasedQuantity: 1
+        )
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+        XCTAssertEqual(decision.productID, KeylineProducts.monthlyID)
+        XCTAssertTrue(EntitlementEvaluator.allows(.export, decision: decision))
+        XCTAssertTrue(EntitlementEvaluator.allows(.batchExport, decision: decision))
+    }
+
+    func testActiveYearlyUnlocksExport() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.yearlyID,
+            expirationDate: future
+        )
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+        XCTAssertEqual(decision.productID, KeylineProducts.yearlyID)
+    }
+
+    func testExpiredSubscriptionIsFree() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.monthlyID,
+            expirationDate: past
+        )
+        XCTAssertEqual(EntitlementEvaluator.decision(from: [snapshot], now: now), .free)
+    }
+
+    func testRevokedTransactionIsIgnored() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.yearlyID,
+            expirationDate: future,
+            revocationDate: now
+        )
+        XCTAssertEqual(EntitlementEvaluator.decision(from: [snapshot], now: now), .free)
+    }
+
+    func testUpgradedTransactionIsIgnored() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.monthlyID,
+            expirationDate: future,
+            isUpgraded: true
+        )
+        XCTAssertEqual(EntitlementEvaluator.decision(from: [snapshot], now: now), .free)
+    }
+
+    func testUnknownProductDoesNotGrantPro() {
+        let snapshot = EntitlementSnapshot(
+            productID: "com.example.other",
+            expirationDate: future
+        )
+        XCTAssertEqual(EntitlementEvaluator.decision(from: [snapshot], now: now), .free)
+    }
+
+    func testFamilySharingEntitlementUnlocksExport() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.monthlyID,
+            expirationDate: future,
+            ownership: .familyShared
+        )
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+        XCTAssertEqual(decision.ownership, .familyShared)
+        XCTAssertTrue(EntitlementEvaluator.allows(.export, decision: decision))
+    }
+
+    func testAssignedGroupPurchaseSeatUnlocksExport() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.yearlyID,
+            expirationDate: future,
+            ownership: .assigned,
+            purchasedQuantity: 1
+        )
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+        XCTAssertEqual(decision.ownership, .assigned)
+        XCTAssertTrue(EntitlementEvaluator.allows(.export, decision: decision))
+    }
+
+    func testGroupPurchaserSeatCountIsPreserved() {
+        let snapshot = EntitlementSnapshot(
+            productID: KeylineProducts.monthlyID,
+            expirationDate: future,
+            ownership: .purchased,
+            purchasedQuantity: 12
+        )
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+        XCTAssertEqual(decision.seatCount, 12)
+    }
+
+    func testNilExpirationStillGrantsAccess() {
+        let snapshot = EntitlementSnapshot(productID: KeylineProducts.yearlyID)
+        let decision = EntitlementEvaluator.decision(from: [snapshot], now: now)
+        XCTAssertTrue(decision.isPro)
+    }
+}

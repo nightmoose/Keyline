@@ -1,3 +1,4 @@
+import AppKit
 import StoreKit
 import SwiftUI
 
@@ -209,7 +210,16 @@ struct ManageSubscriptionsPresenter: ViewModifier {
                 content.manageSubscriptionsSheet(isPresented: $isPresented)
             }
         } else {
-            content.manageSubscriptionsSheet(isPresented: $isPresented)
+            // manageSubscriptionsSheet is macOS 27.3+ on the Mac, so older systems
+            // open the App Store subscriptions page instead.
+            content
+                .onChange(of: isPresented) { _, presented in
+                    guard presented else { return }
+                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                        NSWorkspace.shared.open(url)
+                    }
+                    isPresented = false
+                }
         }
     }
 }

@@ -105,7 +105,9 @@ struct DocumentView: View {
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
-            .help("Export PDF, PNG, TIFF, JPEG, or OpenRaster")
+            .help(SubscriptionStore.shared.allows(.export)
+                  ? "Export PDF, PNG, TIFF, JPEG, or OpenRaster"
+                  : "Export requires Keyline Pro")
             Button {
                 session.printDocument()
             } label: {

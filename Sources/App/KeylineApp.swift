@@ -4,10 +4,12 @@ import UniformTypeIdentifiers
 @main
 struct KeylineApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var store = SubscriptionStore.shared
 
     var body: some Scene {
         WindowGroup {
             WelcomeView()
+                .modifier(KeylineStoreChrome(store: store))
         }
         .defaultSize(width: 780, height: 540)
         .commands {
@@ -16,10 +18,28 @@ struct KeylineApp: App {
 
         DocumentGroup(viewing: ArtworkDocument.self) { file in
             DocumentView(document: file.document)
+                .modifier(KeylineStoreChrome(store: store))
         }
         .commands {
             KeylineCommands()
         }
+    }
+}
+
+private struct KeylineStoreChrome: ViewModifier {
+    @ObservedObject var store: SubscriptionStore
+
+    func body(content: Content) -> some View {
+        content
+            .environmentObject(store)
+            .sheet(isPresented: $store.isPaywallPresented) {
+                PaywallView()
+                    .environmentObject(store)
+            }
+            .modifier(ManageSubscriptionsPresenter(
+                isPresented: $store.isManageSubscriptionsPresented,
+                subscriptionGroupID: store.subscriptionGroupID
+            ))
     }
 }
 
@@ -59,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct KeylineCommands: Commands {
     @FocusedValue(\.documentSession) private var session
+    @ObservedObject private var store = SubscriptionStore.shared
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -85,6 +106,17 @@ struct KeylineCommands: Commands {
             }
             .keyboardShortcut("p")
             .disabled(session == nil)
+        }
+        CommandMenu("Keyline Pro") {
+            Button(store.isPro ? "Keyline Pro Active" : "Upgrade to Keyline Pro…") {
+                store.presentPaywall()
+            }
+            Button("Restore Purchases") {
+                Task { await store.restorePurchases() }
+            }
+            Button("Manage Subscription") {
+                store.manageSubscription()
+            }
         }
         CommandMenu("View") {
             Button("Zoom In") { session?.zoomIn() }

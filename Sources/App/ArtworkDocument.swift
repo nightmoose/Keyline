@@ -89,10 +89,18 @@ final class DocumentSession: ObservableObject {
     }
 
     func export() {
+        guard SubscriptionStore.shared.allows(.export) else {
+            SubscriptionStore.shared.presentPaywall()
+            return
+        }
         presentExportPanel()
     }
 
     func exportPDF() {
+        guard SubscriptionStore.shared.allows(.export) else {
+            SubscriptionStore.shared.presentPaywall()
+            return
+        }
         var options = ExportOptions()
         options.format = .pdf
         presentSavePanel(options: options)
